@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 import gffutils
 from configparser import ConfigParser
 
-__version__ = 'v3.0'
+__version__ = 'v3.0.1'
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -304,6 +304,15 @@ def ce_caller(bamfile, referencename, refseq_ref, chrm,
                     'NC_012920.1']
     dic_gencodetoncbi = dict(zip(chrm_gencode, chrm_ncbi))
 
+    # The `introns` counter is keyed by 0-based half-open junction coordinates
+    # taken from the CIGAR, whereas ref_intron_end comes from the annotation as
+    # the 1-based start of the downstream exon. The two differ by one at the
+    # intron end, so the canonical skip junction must be looked up at
+    # ref_intron_end - 1. Querying ref_intron_end directly never matches and
+    # silently returns 0, which drives ao3 / ao_canon to 0 and PSI to 1.
+    def _canonical_skip(ref_intron_start, ref_intron_end, strand):
+        return introns.get((ref_intron_start, ref_intron_end - 1, strand), 0)
+
     for (chrms, ref_intron_start, ref_intron_end, strand) in known_splices_D:
         for i in known_splices_D[(chrms, ref_intron_start, ref_intron_end, strand)]:
             for x in known_splices_A[(chrms, ref_intron_start, ref_intron_end, strand)]:
@@ -354,7 +363,7 @@ def ce_caller(bamfile, referencename, refseq_ref, chrm,
                 if mode == 'sr':
                     ao1 = i[2]
                     ao2 = x[2]
-                    ao3 = introns.get((ref_intron_start, ref_intron_end, strand), 0)
+                    ao3 = _canonical_skip(ref_intron_start, ref_intron_end, strand)
                     a_count = sum(
                         1 for r in bamfile.fetch(chrms, i[1], x[0])
                         if r.mapping_quality >= mapq
@@ -394,8 +403,8 @@ def ce_caller(bamfile, referencename, refseq_ref, chrm,
                     if ao == 0:
                         continue
                     # PSI = ao (CE-spanning reads) / [ao + canonical junction reads]
-                    ao_canon = introns.get(
-                        (ref_intron_start, ref_intron_end, strand), 0)
+                    ao_canon = _canonical_skip(
+                        ref_intron_start, ref_intron_end, strand)
                     psi = round(ao / (ao + ao_canon), 4) \
                         if (ao + ao_canon) > 0 else 0.0
 
@@ -428,8 +437,8 @@ def ce_caller(bamfile, referencename, refseq_ref, chrm,
                     if ao == 0:
                         continue
                     # PSI = ao (CE-spanning reads) / [ao + canonical junction reads]
-                    ao_canon = introns.get(
-                        (ref_intron_start, ref_intron_end, strand), 0)
+                    ao_canon = _canonical_skip(
+                        ref_intron_start, ref_intron_end, strand)
                     psi = round(ao / (ao + ao_canon), 4) \
                         if (ao + ao_canon) > 0 else 0.0
 

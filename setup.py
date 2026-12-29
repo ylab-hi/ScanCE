@@ -35,6 +35,6 @@ setup(
     packages=find_packages(include=['ScanCE', 'ScanCE.*']),
     package_data={'ScanCE': ['config.ini', 'config.ini.example', '*.py']},
     url='https://github.com/ylab-hi/ScanCE',
-    version='3.0.0',
+    version='3.0.1',
     zip_safe=False,
 )

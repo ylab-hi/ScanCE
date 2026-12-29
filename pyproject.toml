@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ScanCE"
-version = "3.0.0"
+version = "3.0.1"
 description = "Unified de novo detection and quantification of cryptic exons from short-read, long-read, and single-cell RNA-seq"
 readme = "README.md"
 license = "MIT"
