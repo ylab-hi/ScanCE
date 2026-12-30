@@ -3,7 +3,7 @@ import sys
 import os
 import subprocess
 
-__version__ = 'v3.0'
+__version__ = 'v3.0.1'
 
 COMMANDS = {
     'scan_ce':         ('ScanCE_v3.py',        'Unified CE detection for SR/LR/SC (v3, recommended)'),
